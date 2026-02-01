@@ -6,24 +6,49 @@ let mixedProblem = null;
 let correctAnswer = 0;
 let currentExplanationHTML = '';
 let currentSessionScore = 0;
-let highScores = { 'add': 0, 'subtract': 0, 'multiply': 0, 'divide': 0, 'mixed': 0 };
+// Updated high scores for Grade 1-6
+let highScores = {
+    'grade1': 0, 'grade2': 0, 'grade3': 0,
+    'grade4': 0, 'grade5': 0, 'grade6': 0
+};
 
 function initMathGame() {
     loadHighScores();
     updateMenuScores();
 }
 
-function loadHighScores() { const saved = localStorage.getItem('mathTutorHighScores'); if (saved) highScores = JSON.parse(saved); }
-function saveHighScores() { localStorage.setItem('mathTutorHighScores', JSON.stringify(highScores)); }
-function updateMenuScores() { for (const [m, s] of Object.entries(highScores)) { const el = document.getElementById(`score-${m}`); if (el) el.innerText = `紀錄: ${s}`; } }
+function loadHighScores() {
+    const saved = localStorage.getItem('mathTutorHighScores_v2');
+    if (saved) highScores = JSON.parse(saved);
+}
+
+function saveHighScores() {
+    localStorage.setItem('mathTutorHighScores_v2', JSON.stringify(highScores));
+}
+
+function updateMenuScores() {
+    for (const [m, s] of Object.entries(highScores)) {
+        const el = document.getElementById(`score-${m}`);
+        if (el) el.innerText = `紀錄: ${s}`;
+    }
+}
 
 function startPractice(mode) {
     currentMode = mode;
     currentSessionScore = 0;
     document.getElementById('home-menu').style.display = 'none';
     document.getElementById('practice-area').style.display = 'block';
-    const titles = { 'add': '加法練習', 'subtract': '減法練習', 'multiply': '乘法練習', 'divide': '除法練習', 'mixed': '混合運算 (隨機題型)' };
-    document.getElementById('mode-title').innerText = titles[mode];
+
+    const titles = {
+        'grade1': '一年級：20以內加減法',
+        'grade2': '二年級：100以內加減 + 九九乘法',
+        'grade3': '三年級：千以內加減 + 直式乘除',
+        'grade4': '四年級：萬以內加減 + 二位數乘除',
+        'grade5': '五年級：大數運算 + 四則混合',
+        'grade6': '六年級：進階混合運算挑戰'
+    };
+
+    document.getElementById('mode-title').innerText = titles[mode] || '數學練習';
     updateScoreUI();
     generateProblem();
 }
@@ -31,9 +56,12 @@ function startPractice(mode) {
 function updateScoreUI() {
     const currEl = document.getElementById('current-score');
     currEl.innerText = currentSessionScore;
-    document.getElementById('best-score').innerText = highScores[currentMode];
-    if (currentSessionScore > highScores[currentMode] && highScores[currentMode] > 0) currEl.classList.add('new-record-anim');
-    else currEl.classList.remove('new-record-anim');
+    document.getElementById('best-score').innerText = highScores[currentMode] || 0;
+    if (highScores[currentMode] > 0 && currentSessionScore > highScores[currentMode]) {
+        currEl.classList.add('new-record-anim');
+    } else {
+        currEl.classList.remove('new-record-anim');
+    }
 }
 
 function goHome() {
@@ -47,25 +75,125 @@ function generateProblem() {
     resetUI();
     const input = document.getElementById('answer-input');
     input.value = '';
-    if (currentMode === 'mixed') generateMixedProblem();
-    else generateBasicProblem();
+    generateGradeProblem(currentMode);
 }
 
-function generateBasicProblem() {
-    switch (currentMode) {
-        case 'add': num1 = r(10, 99); num2 = r(10, 99); correctAnswer = num1 + num2; setProblem(`${num1} + ${num2} = ?`); break;
-        case 'subtract': num1 = r(10, 99); num2 = r(1, num1 - 1); correctAnswer = num1 - num2; setProblem(`${num1} - ${num2} = ?`); break;
-        case 'multiply': num1 = r(2, 9); num2 = r(2, 9); correctAnswer = num1 * num2; setProblem(`${num1} × ${num2} = ?`); break;
-        case 'divide': num2 = r(2, 9); correctAnswer = r(2, 9); num1 = num2 * correctAnswer; setProblem(`${num1} ÷ ${num2} = ?`); break;
+function generateGradeProblem(grade) {
+    let type, n1, n2;
+
+    // Grade 1: Add/Sub within 20
+    if (grade === 'grade1') {
+        type = Math.random() > 0.5 ? 'add' : 'sub';
+        if (type === 'add') {
+            n1 = r(1, 10); n2 = r(1, 10);
+            correctAnswer = n1 + n2;
+            setProblem(`${n1} + ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '+');
+        } else {
+            n1 = r(5, 19); n2 = r(1, n1);
+            correctAnswer = n1 - n2;
+            setProblem(`${n1} - ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '-');
+        }
+    }
+    // Grade 2: Add/Sub within 100, Mul 1-9
+    else if (grade === 'grade2') {
+        const rand = Math.random();
+        if (rand < 0.4) { // Add
+            n1 = r(10, 89); n2 = r(10, 100 - n1);
+            if (n1 + n2 > 100) n2 = r(1, 9);
+            correctAnswer = n1 + n2;
+            setProblem(`${n1} + ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '+');
+        } else if (rand < 0.8) { // Sub
+             n1 = r(20, 99); n2 = r(10, n1 - 10);
+             correctAnswer = n1 - n2;
+             setProblem(`${n1} - ${n2} = ?`);
+             prepareBasicExplanation(n1, n2, '-');
+        } else { // Mul
+            n1 = r(2, 9); n2 = r(2, 9);
+            correctAnswer = n1 * n2;
+            setProblem(`${n1} × ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '×');
+        }
+    }
+    // Grade 3: Add/Sub within 1000, Mul 2d*1d, Div 2d/1d
+    else if (grade === 'grade3') {
+        const rand = Math.random();
+        if (rand < 0.25) { // Add
+            n1 = r(100, 800); n2 = r(100, 999 - n1);
+            correctAnswer = n1 + n2;
+            setProblem(`${n1} + ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '+');
+        } else if (rand < 0.5) { // Sub
+            n1 = r(200, 999); n2 = r(100, n1 - 100);
+            correctAnswer = n1 - n2;
+            setProblem(`${n1} - ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '-');
+        } else if (rand < 0.75) { // Mul 2d * 1d
+            n1 = r(10, 99); n2 = r(2, 9);
+            correctAnswer = n1 * n2;
+            setProblem(`${n1} × ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '×');
+        } else { // Div 2d / 1d
+            n2 = r(2, 9);
+            correctAnswer = r(11, 99);
+            n1 = n2 * correctAnswer;
+            setProblem(`${n1} ÷ ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '÷');
+        }
+    }
+    // Grade 4: Larger numbers + Mul 2d*2d + Div 3d/1d
+    else if (grade === 'grade4') {
+        const rand = Math.random();
+        if (rand < 0.2) { // Add
+            n1 = r(1000, 8000); n2 = r(1000, 9000 - n1);
+            correctAnswer = n1 + n2;
+            setProblem(`${n1} + ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '+');
+        } else if (rand < 0.4) { // Sub
+            n1 = r(2000, 9999); n2 = r(1000, n1 - 1000);
+            correctAnswer = n1 - n2;
+            setProblem(`${n1} - ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '-');
+        } else if (rand < 0.7) { // Mul 2d * 2d
+            n1 = r(11, 99); n2 = r(11, 99);
+            correctAnswer = n1 * n2;
+            setProblem(`${n1} × ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '×');
+        } else { // Div 3d / 1d or 3d / 2d
+            n2 = r(2, 20);
+            correctAnswer = r(10, 200);
+            n1 = n2 * correctAnswer;
+            setProblem(`${n1} ÷ ${n2} = ?`);
+            prepareBasicExplanation(n1, n2, '÷');
+        }
+    }
+    // Grade 5 & 6: Mixed Operations
+    else if (grade === 'grade5' || grade === 'grade6') {
+        generateMixedProblem(grade);
     }
 }
 
-function generateMixedProblem() {
+function prepareBasicExplanation(a, b, op) {
+    let logic = "";
+    if (op === '+') logic = `把 ${a} 和 ${b} 加在一起。`;
+    if (op === '-') logic = `從 ${a} 減去 ${b}。`;
+    if (op === '×') logic = `${a} 乘以 ${b}。`;
+    if (op === '÷') logic = `${a} 除以 ${b}。`;
+    currentExplanationHTML = `<p style="font-size:1.2rem;">${logic}</p><div class="step-box">答案是： ${correctAnswer}</div>`;
+}
+
+function generateMixedProblem(grade) {
     const type = Math.floor(Math.random() * 5);
     let n1, n2, n3, op2, midVal;
 
-    if (type === 0) {
-        n1 = r(20, 90); n2 = r(10, 50); n3 = r(10, 50);
+    // Adjust difficulty for Grade 6 (larger numbers)
+    const isG6 = grade === 'grade6';
+    const scale = isG6 ? 2 : 1;
+
+    if (type === 0) { // A +- B +- C
+        n1 = r(20 * scale, 90 * scale); n2 = r(10 * scale, 50 * scale); n3 = r(10 * scale, 50 * scale);
         let op1 = Math.random() > 0.5 ? '+' : '-';
         op2 = Math.random() > 0.5 ? '+' : '-';
         if (op1 === '-' && n1 < n2) n1 += n2;
@@ -76,8 +204,8 @@ function generateMixedProblem() {
             text: `${n1} ${op1} ${n2} ${op2} ${n3} = ?`,
             html: generateStepHTML('只有加減法時，從左算到右', `${n1} ${op1} ${n2} = ${val1}`, `${val1} ${op2} ${n3} = ${correctAnswer}`)
         };
-    } else if (type === 1) {
-        n1 = r(2, 9); n2 = r(2, 9); midVal = n1 * n2; n3 = r(10, 90);
+    } else if (type === 1) { // A x B +- C
+        n1 = r(2, 9 + (isG6?5:0)); n2 = r(2, 9 + (isG6?5:0)); midVal = n1 * n2; n3 = r(10, 90 * scale);
         op2 = Math.random() > 0.5 ? '+' : '-';
         if (op2 === '-' && midVal < n3) n3 = r(1, midVal - 1);
         correctAnswer = (op2 === '+') ? midVal + n3 : midVal - n3;
@@ -85,8 +213,8 @@ function generateMixedProblem() {
             text: `${n1} × ${n2} ${op2} ${n3} = ?`,
             html: generateStepHTML('由左而右，先算乘法', `${n1} × ${n2} = ${midVal}`, `${midVal} ${op2} ${n3} = ${correctAnswer}`)
         };
-    } else if (type === 2) {
-        n2 = r(2, 9); n3 = r(2, 9); midVal = n2 * n3; n1 = r(10, 90);
+    } else if (type === 2) { // A +- B x C
+        n2 = r(2, 9 + (isG6?5:0)); n3 = r(2, 9 + (isG6?5:0)); midVal = n2 * n3; n1 = r(10, 90 * scale);
         let op1 = Math.random() > 0.5 ? '+' : '-';
         if (op1 === '-' && n1 < midVal) n1 = midVal + r(5, 20);
         correctAnswer = (op1 === '+') ? n1 + midVal : n1 - midVal;
@@ -94,8 +222,8 @@ function generateMixedProblem() {
             text: `${n1} ${op1} ${n2} × ${n3} = ?`,
             html: generateStepHTML('注意！先乘除，後加減', `先算後面： ${n2} × ${n3} = ${midVal}`, `再算前面： ${n1} ${op1} ${midVal} = ${correctAnswer}`)
         };
-    } else if (type === 3) {
-        n2 = r(2, 9); let q = r(2, 9); n1 = n2 * q; n3 = r(10, 90);
+    } else if (type === 3) { // A / B +- C
+        n2 = r(2, 9); let q = r(2, 9 + (isG6?5:0)); n1 = n2 * q; n3 = r(10, 90 * scale);
         op2 = Math.random() > 0.5 ? '+' : '-';
         if (op2 === '-' && q < n3) op2 = '+';
         if (op2 === '-' && q > n3) correctAnswer = q - n3; else { op2 = '+'; correctAnswer = q + n3; }
@@ -103,9 +231,9 @@ function generateMixedProblem() {
             text: `${n1} ÷ ${n2} ${op2} ${n3} = ?`,
             html: generateStepHTML('由左而右，先算除法', `${n1} ÷ ${n2} = ${q}`, `${q} ${op2} ${n3} = ${correctAnswer}`)
         };
-    } else {
-        n2 = r(2, 9); let q = r(2, 9); let divPart = n2 * q;
-        let C = r(2, 9); let Q = r(2, 9); let B = C * Q; let A = r(10, 90);
+    } else { // A +- B / C
+        n2 = r(2, 9); let q = r(2, 9 + (isG6?5:0)); let divPart = n2 * q;
+        let C = n2; let Q = q; let B = divPart; let A = r(10, 90 * scale);
         let op1 = Math.random() > 0.5 ? '+' : '-';
         if (op1 === '-' && A < Q) A = Q + r(5, 20);
         correctAnswer = (op1 === '+') ? A + Q : A - Q;
@@ -127,7 +255,7 @@ function checkAnswer() {
     if (userAnswer === correctAnswer) {
         currentSessionScore += 10;
         let isNewRecord = false;
-        if (currentSessionScore > highScores[currentMode]) {
+        if (currentSessionScore > (highScores[currentMode] || 0)) {
             highScores[currentMode] = currentSessionScore;
             saveHighScores();
             isNewRecord = true;
@@ -171,15 +299,8 @@ function resetUI() {
 function generateStepHTML(hint, s1, s2) { return `<div style="color:#666; margin-bottom:10px;">💡 提示：${hint}</div><div class="step-box"><strong>Step 1:</strong><br> ${s1}</div><div class="step-box" style="border-left-color: var(--success-color);"><strong>Step 2:</strong><br> ${s2}</div>`; }
 
 function prepareExplanation() {
-    if (currentMode === 'mixed') currentExplanationHTML = mixedProblem.html;
-    else {
-        let logic = "";
-        if (currentMode === 'add') logic = `把 ${num1} 和 ${num2} 合起來。`;
-        if (currentMode === 'subtract') logic = `從 ${num1} 拿走 ${num2}。`;
-        if (currentMode === 'multiply') logic = `${num1} 個 ${num2} 相加。`;
-        if (currentMode === 'divide') logic = `${num1} 分成 ${num2} 份。`;
-        currentExplanationHTML = `<p style="font-size:1.1rem;">${logic}</p><div class="step-box">答案是： ${correctAnswer}</div>`;
-    }
+    if (currentMode === 'grade5' || currentMode === 'grade6') currentExplanationHTML = mixedProblem.html;
+    // For other grades, explanation is already prepared in generateGradeProblem or basic types
 }
 
 function openModal() { document.getElementById('modal-body').innerHTML = currentExplanationHTML; const modal = document.getElementById('explanation-modal'); modal.style.display = 'flex'; setTimeout(() => modal.classList.add('active'), 10); document.getElementById('answer-input').blur(); }
