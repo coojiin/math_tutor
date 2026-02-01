@@ -30,17 +30,55 @@
         <div id="home-menu">
             <h1>🏆 數學挑戰賽</h1>
             <p>打破紀錄，成為數學小博士！</p>
-            <div class="menu-grid">
-                <button class="mode-btn" onclick="startPractice('add')">➕ 加法 <span class="high-score" id="score-add">紀錄:
-                        0</span></button>
-                <button class="mode-btn" onclick="startPractice('subtract')">➖ 減法 <span class="high-score"
-                        id="score-subtract">紀錄: 0</span></button>
-                <button class="mode-btn" onclick="startPractice('multiply')">✖️ 乘法 <span class="high-score"
-                        id="score-multiply">紀錄: 0</span></button>
-                <button class="mode-btn" onclick="startPractice('divide')">➗ 除法 <span class="high-score"
-                        id="score-divide">紀錄: 0</span></button>
-                <button class="mode-btn mixed-mode" onclick="startPractice('mixed')">🚀 混合運算 (進階) <span
-                        class="high-score" id="score-mixed">紀錄: 0</span></button>
+            <div class="menu-grid grade-menu">
+                <button class="mode-btn grade-1" onclick="startPractice('grade1')">
+                    <div class="grade-icon">🌱</div>
+                    <div class="grade-info">
+                        <span class="grade-title">一年級</span>
+                        <span class="grade-desc">20以內加減法</span>
+                    </div>
+                    <span class="high-score" id="score-grade1">紀錄: 0</span>
+                </button>
+                <button class="mode-btn grade-2" onclick="startPractice('grade2')">
+                    <div class="grade-icon">🌿</div>
+                    <div class="grade-info">
+                        <span class="grade-title">二年級</span>
+                        <span class="grade-desc">100以內加減 + 九九乘法</span>
+                    </div>
+                    <span class="high-score" id="score-grade2">紀錄: 0</span>
+                </button>
+                <button class="mode-btn grade-3" onclick="startPractice('grade3')">
+                    <div class="grade-icon">🌳</div>
+                    <div class="grade-info">
+                        <span class="grade-title">三年級</span>
+                        <span class="grade-desc">千以內加減 + 直式乘除</span>
+                    </div>
+                    <span class="high-score" id="score-grade3">紀錄: 0</span>
+                </button>
+                <button class="mode-btn grade-4" onclick="startPractice('grade4')">
+                    <div class="grade-icon">🌲</div>
+                    <div class="grade-info">
+                        <span class="grade-title">四年級</span>
+                        <span class="grade-desc">萬以內加減 + 二位數乘除</span>
+                    </div>
+                    <span class="high-score" id="score-grade4">紀錄: 0</span>
+                </button>
+                <button class="mode-btn grade-5" onclick="startPractice('grade5')">
+                    <div class="grade-icon">🏔️</div>
+                    <div class="grade-info">
+                        <span class="grade-title">五年級</span>
+                        <span class="grade-desc">大數運算 + 四則混合</span>
+                    </div>
+                    <span class="high-score" id="score-grade5">紀錄: 0</span>
+                </button>
+                <button class="mode-btn grade-6" onclick="startPractice('grade6')">
+                    <div class="grade-icon">🚀</div>
+                    <div class="grade-info">
+                        <span class="grade-title">六年級</span>
+                        <span class="grade-desc">進階混合運算挑戰</span>
+                    </div>
+                    <span class="high-score" id="score-grade6">紀錄: 0</span>
+                </button>
             </div>
             <button class="back-btn" onclick="showMainMenu()" style="margin-top:30px;">⬅ 回遊戲大廳</button>
         </div>
