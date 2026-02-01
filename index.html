@@ -31,16 +31,12 @@
             <h1>🏆 數學挑戰賽</h1>
             <p>打破紀錄，成為數學小博士！</p>
             <div class="menu-grid">
-                <button class="mode-btn" onclick="startPractice('add')">➕ 加法 <span class="high-score" id="score-add">紀錄:
-                        0</span></button>
-                <button class="mode-btn" onclick="startPractice('subtract')">➖ 減法 <span class="high-score"
-                        id="score-subtract">紀錄: 0</span></button>
-                <button class="mode-btn" onclick="startPractice('multiply')">✖️ 乘法 <span class="high-score"
-                        id="score-multiply">紀錄: 0</span></button>
-                <button class="mode-btn" onclick="startPractice('divide')">➗ 除法 <span class="high-score"
-                        id="score-divide">紀錄: 0</span></button>
-                <button class="mode-btn mixed-mode" onclick="startPractice('mixed')">🚀 混合運算 (進階) <span
-                        class="high-score" id="score-mixed">紀錄: 0</span></button>
+                <button class="mode-btn grade-1" onclick="startPractice('grade1')">🌱 一年級 (基礎運算) <span class="high-score" id="score-grade1">紀錄: 0</span></button>
+                <button class="mode-btn grade-2" onclick="startPractice('grade2')">🌿 二年級 (進階加減) <span class="high-score" id="score-grade2">紀錄: 0</span></button>
+                <button class="mode-btn grade-3" onclick="startPractice('grade3')">🌳 三年級 (乘除初步) <span class="high-score" id="score-grade3">紀錄: 0</span></button>
+                <button class="mode-btn grade-4" onclick="startPractice('grade4')">🌲 四年級 (大數與小數) <span class="high-score" id="score-grade4">紀錄: 0</span></button>
+                <button class="mode-btn grade-5" onclick="startPractice('grade5')">🍎 五年級 (因倍數與面積) <span class="high-score" id="score-grade5">紀錄: 0</span></button>
+                <button class="mode-btn grade-6" onclick="startPractice('grade6')">🎓 六年級 (綜合應用) <span class="high-score" id="score-grade6">紀錄: 0</span></button>
             </div>
             <button class="back-btn" onclick="showMainMenu()" style="margin-top:30px;">⬅ 回遊戲大廳</button>
         </div>
@@ -60,7 +56,7 @@
 
             <h3 id="mode-title" style="color:#999; margin:0; font-size:1rem;">練習模式</h3>
             <div class="problem-display" id="problem-text"></div>
-            <div><input type="number" id="answer-input" placeholder="?" readonly></div>
+            <div><input type="text" id="answer-input" placeholder="?" readonly></div>
 
             <!-- Virtual Keypad -->
             <div class="keypad-container" id="keypad">
@@ -73,7 +69,7 @@
                 <button class="key-btn" onclick="appendNumber(1)">1</button>
                 <button class="key-btn" onclick="appendNumber(2)">2</button>
                 <button class="key-btn" onclick="appendNumber(3)">3</button>
-                <button class="key-btn action-key" onclick="clearInput()">C</button>
+                <button class="key-btn action-key" onclick="appendNumber('.')">.</button>
                 <button class="key-btn" onclick="appendNumber(0)">0</button>
                 <button class="key-btn action-key" onclick="backspace()">⌫</button>
                 <button class="key-btn enter-key" id="keypad-enter" onclick="checkAnswer()">送出答案</button>
